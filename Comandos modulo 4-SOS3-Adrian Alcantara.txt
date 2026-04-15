@@ -1,22 +1,37 @@
 Comandos usados practica 1: Instalar un servidor HTTP apache2/nginx
+# Instalar y habilitar Apache
 sudo dnf install httpd -y
 sudo systemctl enable --now httpd
+
+# Crear sitio 1 y su index
 sudo mkdir -p /var/www/html/site1
 echo "Hola Mundo" | sudo tee /var/www/html/site1/index.html
+
+# Crear sitio 2 y su index
 sudo mkdir -p /var/www/html/site2
 echo "Nombre: Adrian<br>Matricula: 2025-2203<br>Materia: Sistemas Operativos 3" | sudo tee /var/www/html/site2/index.html
+
+# Asignar permisos al usuario de Apache
 sudo chown -R apache:apache /var/www/html/
+
+# Crear configuración para el sitio 1
 sudo nano /etc/httpd/conf.d/site1.conf
 <VirtualHost *:80>
     DocumentRoot /var/www/html/site1
     ServerName localhost
 </VirtualHost>
+EOF
+
+# Crear configuración para el sitio 2 
 sudo nano /etc/httpd/conf.d/site2.conf
 Listen 8080
 <VirtualHost *:8080>
     DocumentRoot /var/www/html/site2
     ServerName localhost
 </VirtualHost>
+EOF
+
+# Configurar Firewall y reiniciar servicio
 sudo firewall-cmd --permanent --add-port=80/tcp
 sudo firewall-cmd --permanent --add-port=8080/tcp
 sudo firewall-cmd --reload
@@ -25,15 +40,16 @@ ifconfig
 ============================================
 
 Comandos usados practica 2:Instalar un servidor de correos
+# Instalar paquetes necesarios
 77  sudo dnf install postfix mailx cyrus-sasl-plain -y
 78  sudo systemctl enable --now postfix
+# Crear archivo de credenciales SASL (Reemplaza a 'nano')
 79  sudo nano /etc/postfix/main.cf
 80  sudo nano /etc/postfix/sasl_passwd
     [smtp.gmail.com]:587 adrianvictoria42@gmail.com:tyzh lqfj ocqs fqfa
-81  sudo postmap /etc/postfix/sasl_passwd
-82  sudo nano /etc/postfix/main.cf
-83  sudo postmap /etc/postfix/sasl_passwd
-84  sudo nano /etc/postfix/main.cf
+# Añadir configuración de Relay al main.cf
+sudo postmap /etc/postfix/sasl_passwd
+sudo nano /etc/postfix/main.cf
     relayhost = [smtp.gmail.com]:587
     smtp_use_tls = yes
     smtp_sasl_auth_enable = yes
@@ -45,22 +61,33 @@ Comandos usados practica 2:Instalar un servidor de correos
 85  sudo postmap /etc/postfix/sasl_passwd
 86  sudo systemctl restart postfix
 87  sudo postmap /etc/postfix/sasl_passwd
+# Crear mensaje de prueba y enviar correos (Reemplaza a 'vi')
 88  vi mensaje.txt
 89  mail -s "MambruSeFueALaGuerra" -r "adrianvictoria42@gmail.com" adrianv2206@gmail.com < mensaje.txt
 90  mail -s "MambruSeFueALaGuerra" -r "adrianvictoria42@gmail.com" os3conadrian@gmail.com < mensaje.txt
+
 ============================================
 
 Comandos usados practica 3: Instalar un servidor de Impresion
-93  sudo dnf install cups cups-pdf -y
-94  sudo systemctl enable --now cups
-95  sudo cupsctl --remote-admin --remote-any --share-printers
-96  sudo systemctl restart cups
-97  sudo firewall-cmd --permanent --add-service=ipp
-98  sudo firewall-cmd --permanent --add-service=mds
-99  sudo firewall-cmd --permanent --add-service=mdns
-100 sudo firewall-cmd --reload
-101 sudo lpadmin -p Impresora_PDF -v cups-pdf:/ -E -P /usr/share/cups/model/CUPS-PDF_opt.ppd
-102 sudo lpadmin -p Impresora_PDF -o printer-is-shared=true
-103 ip a
-104 ls -l /var/spool/cups-pdf/ANONYMOUS/
+# Instalar CUPS y módulo PDF
+sudo dnf install cups cups-pdf -y
+sudo systemctl enable --now cups
+
+# Configurar acceso remoto
+sudo cupsctl --remote-admin --remote-any --share-printers
+sudo systemctl restart cups
+
+# Configurar Firewall para servicios de impresión
+sudo firewall-cmd --permanent --add-service=ipp
+sudo firewall-cmd --permanent --add-service=mds
+sudo firewall-cmd --permanent --add-service=mdns
+sudo firewall-cmd --reload
+
+# Configurar impresora PDF virtual
+sudo lpadmin -p Impresora_PDF -v cups-pdf:/ -E -P /usr/share/cups/model/CUPS-PDF_opt.ppd
+sudo lpadmin -p Impresora_PDF -o printer-is-shared=true
+
+# Verificación final
+ip a
+ls -l /var/spool/cups-pdf/ANONYMOUS/
 ============================================
